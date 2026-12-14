@@ -1,9 +1,18 @@
-import pg from 'pg';
-import 'dotenv/config';
+
+import pg from "pg";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const { Pool } = pg;
-export const pool = new Pool({
+
+const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL?.includes('supabase') ? { rejectUnauthorized: false } : false,
-  max: 3
+  ssl: false
 });
+
+pool.on("error", (err) => {
+  console.error("Unexpected database error:", err.message);
+});
+
+export default pool;

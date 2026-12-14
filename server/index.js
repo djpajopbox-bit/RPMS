@@ -1,11 +1,20 @@
 import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
-import { pool } from './db.js';
-import { validateVitalReading, validId } from './validation.js';
+import pool from './db.js';
+import {
+  validateVitalReading,
+  validatePatient,
+  validId
+} from './validation.js';
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174'
+  ]
+}));
 app.use(express.json());
 
 app.get('/api/health', async (_req, res) => {
@@ -26,6 +35,115 @@ app.get('/api/devices', async (_req, res) => {
     res.json(rows);
   } catch (error) { console.error(error); res.status(500).json({ error: 'Could not load devices' }); }
 });
+
+// Get one patient
+app.get('/api/patients/:id', async (req, res) => {
+  if (!validId(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid patient ID' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      'SELECT * FROM patient WHERE id = $1',
+      [Number(req.params.id)]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ error: 'Patient not found' });
+    }
+
+    res.json(rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not load patient' });
+  }
+});
+
+// Add patient
+app.post('/api/patients', async (req, res) => {
+  const errors = validatePatient(req.body);
+
+  if (errors.length) {
+    return res.status(400).json({ error: 'Invalid patient data', errors });
+  }
+
+  const firstName = req.body.first_name.trim();
+  const lastName = req.body.last_name.trim();
+
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO patient (first_name, last_name)
+       VALUES ($1, $2)
+       RETURNING *`,
+      [firstName, lastName]
+    );
+
+    res.status(201).json(rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not create patient' });
+  }
+});
+
+// Update patient
+app.put('/api/patients/:id', async (req, res) => {
+  if (!validId(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid patient ID' });
+  }
+
+  const errors = validatePatient(req.body);
+
+  if (errors.length) {
+    return res.status(400).json({ error: 'Invalid patient data', errors });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `UPDATE patient
+       SET first_name = $1, last_name = $2
+       WHERE id = $3
+       RETURNING *`,
+      [
+        req.body.first_name.trim(),
+        req.body.last_name.trim(),
+        Number(req.params.id)
+      ]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ error: 'Patient not found' });
+    }
+
+    res.json(rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not update patient' });
+  }
+});
+
+// Delete patient
+app.delete('/api/patients/:id', async (req, res) => {
+  if (!validId(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid patient ID' });
+  }
+
+  try {
+    const result = await pool.query(
+      'DELETE FROM patient WHERE id = $1',
+      [Number(req.params.id)]
+    );
+
+    if (!result.rowCount) {
+      return res.status(404).json({ error: 'Patient not found' });
+    }
+
+    res.status(204).end();
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Could not delete patient' });
+  }
+});
+
 
 app.get('/api/vital-readings', async (req, res) => {
   const q = `%${String(req.query.q || '').trim()}%`;

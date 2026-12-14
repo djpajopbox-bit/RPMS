@@ -14,3 +14,23 @@ export function validateVitalReading(body) {
 export function validId(value) {
   return /^\d+$/.test(String(value)) && Number(value) > 0;
 }
+export function validatePatient(body) {
+  const errors = [];
+
+  const firstName = String(body.first_name || '').trim();
+  const lastName = String(body.last_name || '').trim();
+
+  if (!firstName) {
+    errors.push('First name is required.');
+  } else if (firstName.length > 60) {
+    errors.push('First name must not exceed 60 characters.');
+  }
+
+  if (!lastName) {
+    errors.push('Last name is required.');
+  } else if (lastName.length > 60) {
+    errors.push('Last name must not exceed 60 characters.');
+  }
+
+  return errors;
+}
