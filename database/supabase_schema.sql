@@ -1,5 +1,4 @@
--- PROVISIONAL RPM schema for this starter project.
--- Compare with your group's original db_project.sql and adjust names/columns before running.
+
 CREATE TABLE IF NOT EXISTS patient (
   id SERIAL PRIMARY KEY,
   first_name VARCHAR(60) NOT NULL,
@@ -29,5 +28,3 @@ ALTER TABLE patient ENABLE ROW LEVEL SECURITY;
 ALTER TABLE device ENABLE ROW LEVEL SECURITY;
 ALTER TABLE vital_reading ENABLE ROW LEVEL SECURITY;
 
--- Import your own patient, device, and vital_reading data after creating the tables.
--- The assignment requires at least 15 realistic rows in the major table.

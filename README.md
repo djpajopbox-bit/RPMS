@@ -124,3 +124,13 @@ Deploy the API and client as two separate Vercel projects from the same Git repo
 - Test all CRUD routes, invalid input, 404 handling, and the 360px mobile layout.
 - Add commits from every group member.
 - Each member should write their own 200–300 word reflection.
+
+## Dashboard Screenshot
+![alt text](<Screenshot 2026-12-15 105151.png>)
+
+## Form Screenshot
+![alt text](image.png)
+
+## Delete Confirmation Screenshot
+![alt text](image-1.png)
+
